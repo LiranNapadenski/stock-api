@@ -21,12 +21,12 @@ namespace api.Repositories
 
         public async Task<List<Comment>> GetAllAsync()
         {
-            return await _contex.comments.ToListAsync();
+            return await _contex.comments.Include(x => x.AppUser).ToListAsync();
         }
 
         public async Task<Comment?> GetByIdAsync(int Id)
         {
-            return await _contex.comments.FindAsync(Id);
+            return await _contex.comments.Include(x => x.AppUser).FirstOrDefaultAsync(x => x.Id == Id);
         }
 
         public async Task<Comment> CreateAsync(Comment comment)

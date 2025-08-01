@@ -5,7 +5,7 @@ namespace api.Dtos.Commemt
 
     public class SendCommentDto
     {
-        
+
         public int Id { get; set; }
 
         public string Title { get; set; } = string.Empty;
@@ -15,6 +15,8 @@ namespace api.Dtos.Commemt
         public DateTime CeatedOn { get; set; } = DateTime.Now;
 
         public int? StockId { get; set; }
+
+        public string createdBy { get; set; } = string.Empty;
     }
 
 }

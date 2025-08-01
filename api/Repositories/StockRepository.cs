@@ -1,6 +1,7 @@
 using System;
 using api.Data;
 using api.Dtos.Stock;
+using api.Helpers;
 using api.Interface;
 using api.Models;
 using Microsoft.EntityFrameworkCore;
@@ -15,14 +16,28 @@ namespace api.Repositories
             _context = context;
         }
 
-        public Task<List<Stock>> GetAllAsync()
+        public async Task<List<Stock>> GetAllAsync(QueryObject query)
         {
-            return _context.Stocks.Include(c => c.Comments).ToListAsync();
+            var stocks = _context.Stocks.Include(c => c.Comments).ThenInclude(a => a.AppUser).AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(query.CompanyName))
+            {
+                stocks = stocks.Where(s => s.CompanyName.Contains(query.CompanyName));
+            }
+
+            if (!string.IsNullOrWhiteSpace(query.Symbol))
+            {
+                stocks = stocks.Where(s => s.Sbymbol.Contains(query.Symbol));
+            }
+
+            var SkipNumber = (query.PageNumber - 1) * query.PageSize;
+
+            return await stocks.Skip(SkipNumber).Take(query.PageSize).ToListAsync();
         }
 
         public async Task<Stock?> GetByIdAsync(int Id)
         {
-            return await _context.Stocks.Include(c => c.Comments).FirstOrDefaultAsync(x => x.Id == Id);
+            return await _context.Stocks.Include(c => c.Comments).ThenInclude(a => a.AppUser).FirstOrDefaultAsync(x => x.Id == Id);
         }
         public async Task<Stock> CreateAsync(Stock stockModel)
         {
@@ -69,6 +84,11 @@ namespace api.Repositories
         public async Task<bool> CheckExistsById(int id)
         {
             return await _context.Stocks.AnyAsync(s => s.Id == id);
+        }
+
+        public async Task<Stock?> GetBySymbolAsync(string Symbol)
+        {
+            return await _context.Stocks.FirstOrDefaultAsync(x => x.Sbymbol == Symbol);
         }
     }
 

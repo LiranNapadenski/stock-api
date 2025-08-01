@@ -20,7 +20,7 @@ namespace api.Dtos.Stock
 
         public long MarketCap { get; set; }
 
-        public List<SendCommentDto> Comments { get; set; }
+        public List<SendCommentDto>? Comments { get; set; }
     }
 
 }
